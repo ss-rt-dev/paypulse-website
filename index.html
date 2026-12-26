@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PayPulse – Minecraft Payment Tracker Mod</title>
-  <meta name="description" content="Client-side Fabric mod for Minecraft 1.21.4. Tracks payments, shows session HUD and big alerts. 100% passive.">
+  <meta name="description" content="Client-side Fabric mod for Minecraft 1.21.4. Tracks payments, shows a session HUD and cinematic alerts. 100% passive and safe.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -243,7 +243,6 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 1.5rem;
-      position: relative;
     }
     .how-item::before {
       counter-increment: step;
@@ -305,13 +304,16 @@
     .dl p {
       color: var(--muted);
       margin-bottom: 1.75rem;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
     }
     .dl-btns {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 0.85rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
     }
     .version {
       font-size: 0.88rem;
@@ -363,8 +365,8 @@
       </div>
       <h1>Payment alerts<br>that actually feel good</h1>
       <p class="lead">
-        PayPulse erkennt eingehende Zahlungen, zeigt dir Session-Profit und große Alerts – 
-        komplett clientseitig und ohne Risiko.
+        PayPulse detects incoming payments, shows your session profit and fires cinematic alerts —
+        completely client-side and risk-free.
       </p>
       <div class="hero-actions">
         <a href="#download" class="btn">Download</a>
@@ -382,39 +384,39 @@
   <section id="features">
     <div class="wrap">
       <div class="sec-title">
-        <h2>Was PayPulse macht</h2>
-        <p>Klarer Überblick, starke Feedbacks, null Risiko.</p>
+        <h2>What PayPulse does</h2>
+        <p>Clear overview, strong feedback, zero risk.</p>
       </div>
       <div class="grid">
         <div class="card">
           <div class="icon">📊</div>
           <h3>Session HUD</h3>
-          <p>Session-Profit und letzte Zahlung immer im Blick. Klein und aus dem Weg.</p>
+          <p>Session profit and last payment always visible. Small and out of the way.</p>
         </div>
         <div class="card">
           <div class="icon">💥</div>
           <h3>Big Alerts</h3>
-          <p>Große Zahlungen bekommen Titel, Partikel, Sound und Screen-Shake – skaliert nach Betrag.</p>
+          <p>Large payments trigger titles, particles, sound and screen shake — scaled by amount.</p>
         </div>
         <div class="card">
           <div class="icon">🔍</div>
           <h3>Payment Parser</h3>
-          <p>Erkennt 1.5M, 2.5k, 1B usw. aus Server-Nachrichten. Kein Chat-Spam nötig.</p>
+          <p>Recognizes 1.5M, 2.5k, 1B etc. from server messages. No chat spam needed.</p>
         </div>
         <div class="card">
           <div class="icon">🛡️</div>
-          <h3>100 % Passive</h3>
-          <p>Schickt keine Commands, keine Packets, bewegt dich nicht. Nur Zuschauen.</p>
+          <h3>100% Passive</h3>
+          <p>Never sends commands, packets or moves the player. Pure observation only.</p>
         </div>
         <div class="card">
           <div class="icon">⌨️</div>
           <h3>Keybinds</h3>
-          <p>HUD an/aus, Session resetten, Meme-Mode. Alles konfigurierbar.</p>
+          <p>Toggle HUD, reset session, meme mode. Fully configurable.</p>
         </div>
         <div class="card">
           <div class="icon">🎥</div>
           <h3>Streamer-friendly</h3>
-          <p>Alerts und HUD so gebaut, dass sie auf Stream gut aussehen und nichts verdecken.</p>
+          <p>Alerts and HUD designed to look good on stream without covering important areas.</p>
         </div>
       </div>
     </div>
@@ -423,21 +425,21 @@
   <section id="how">
     <div class="wrap">
       <div class="sec-title">
-        <h2>In 3 Schritten</h2>
-        <p>Einfach installieren und spielen.</p>
+        <h2>Setup in 3 steps</h2>
+        <p>Install and play.</p>
       </div>
       <div class="how-grid">
         <div class="how-item">
           <h3>Fabric + Mod</h3>
-          <p>Fabric Loader 1.21.4, Fabric API und die PayPulse-JAR in den mods-Ordner legen.</p>
+          <p>Install Fabric Loader for 1.21.4, Fabric API and drop the PayPulse jar into your mods folder.</p>
         </div>
         <div class="how-item">
-          <h3>Server joinen</h3>
-          <p>Die Mod hört nur auf Server-Nachrichten und erkennt Zahlungen automatisch.</p>
+          <h3>Join a server</h3>
+          <p>The mod only listens to server messages and automatically detects payments.</p>
         </div>
         <div class="how-item">
-          <h3>Geld sehen</h3>
-          <p>HUD aktualisiert sich, Alerts feuern, Session-Profit steigt – alles nur bei dir.</p>
+          <h3>See the money</h3>
+          <p>HUD updates, alerts fire, session profit climbs — everything stays on your client.</p>
         </div>
       </div>
     </div>
@@ -447,18 +449,18 @@
     <div class="wrap">
       <div class="safety-box">
         <div>
-          <h2>Gebaut für Vertrauen</h2>
+          <h2>Built for trust</h2>
           <p>
-            Es gibt zu viele shady Payment-Mods.  
-            PayPulse ist von Anfang an so designed, dass sie absolut passiv bleibt.
+            There are too many shady payment mods out there.
+            PayPulse was designed from day one to stay completely passive.
           </p>
-          <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-ghost" target="_blank" rel="noopener">Code anschauen</a>
+          <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-ghost" target="_blank" rel="noopener">View Source</a>
         </div>
         <ul class="check-list">
-          <li><span>✓</span> Keine Commands an den Server</li>
-          <li><span>✓</span> Keine Packets, keine Klicks, keine Bewegung</li>
-          <li><span>✓</span> Nur eingehende Chat-/Systemnachrichten</li>
-          <li><span>✓</span> Open Source – jede Zeile prüfbar</li>
+          <li><span>✓</span> No commands sent to the server</li>
+          <li><span>✓</span> No packets, no clicks, no movement</li>
+          <li><span>✓</span> Only listens to incoming chat/system messages</li>
+          <li><span>✓</span> Open source — every line is verifiable</li>
           <li><span>✓</span> environment: client</li>
         </ul>
       </div>
@@ -468,18 +470,28 @@
   <section id="download" class="dl">
     <div class="wrap">
       <h2>Download</h2>
-      <p>Minecraft 1.21.4 · Fabric · Java 21</p>
+      <p>
+        Minecraft 1.21.4 · Fabric · Java 21<br>
+        Get the latest jar from the successful GitHub Actions build.
+      </p>
       <div class="dl-btns">
-        <a href="https://github.com/ss-rt-dev/paypulse/actions" class="btn" target="_blank" rel="noopener">GitHub Actions Artifact</a>
-        <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-ghost" target="_blank" rel="noopener">Source</a>
+        <a href="https://github.com/ss-rt-dev/paypulse/actions/runs/51998544770" class="btn" target="_blank" rel="noopener">
+          Download JAR (Actions)
+        </a>
+        <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-ghost" target="_blank" rel="noopener">
+          Source Repository
+        </a>
       </div>
-      <p class="version">v1.0.0</p>
+      <p class="version">
+        Version 1.0.0 · Artifact name: <strong>paypulse-jar</strong><br>
+        After opening the run → scroll to Artifacts → download <code>paypulse-jar</code>
+      </p>
     </div>
   </section>
 
   <footer>
     <div class="wrap">
-      PayPulse · Client-side Fabric Mod für Minecraft 1.21.4<br>
+      PayPulse · Client-side Fabric mod for Minecraft 1.21.4<br>
       <a href="https://github.com/ss-rt-dev/paypulse" target="_blank" rel="noopener">GitHub</a>
     </div>
   </footer>
