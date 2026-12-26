@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayPulse – Passive Client HUD for Minecraft Payments</title>
+  <meta name="description" content="PayPulse is a pure client-side Fabric mod for Minecraft 1.21.4 that tracks incoming payments, shows a live session HUD and triggers cinematic alerts – completely passive and safe.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0c0c14;
+      --bg-card: #111119;
+      --text: #ffffff;
+      --text-muted: #94a3b8;
+      --accent: #a855f7;
+      --accent-hover: #c084fc;
+      --accent-glow: rgba(168, 85, 247, 0.35);
+      --accent-blue: #2563eb;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 9999px;
+      --radius-md: 14px;
+      --font: "Figtree", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 1.0625rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(168, 85, 247, 0.12), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(37, 99, 235, 0.08), transparent);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: min(1120px, 100% - 2.5rem);
+      margin-inline: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 0;
+      background: rgba(5, 5, 5, 0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo svg {
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.6rem;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px -6px var(--accent-glow);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.15);
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      padding: 9rem 0 6rem;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.9rem;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: var(--radius);
+      color: var(--accent-hover);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 32rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .hero-meta strong { color: var(--text); font-weight: 600; }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 25px 50px -20px rgba(0,0,0,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -40%;
+      right: -30%;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(168,85,247,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hud-preview {
+      background: #0a0a12;
+      border: 1px solid rgba(168,85,247,0.4);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .hud-title {
+      text-align: center;
+      color: #e879f9;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .hud-row .label { color: #94a3b8; }
+    .hud-row .value { color: #4ade80; font-weight: 600; }
+    .hud-row .value.last { color: #fff; }
+
+    .alert-card {
+      background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(37,99,235,0.1));
+      border: 1px solid rgba(168,85,247,0.5);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      text-align: center;
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+
+    .alert-card .amount {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #c084fc;
+    }
+
+    .alert-card .from {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(168,85,247,0.2); }
+      50% { box-shadow: 0 0 20px 2px rgba(168,85,247,0.25); }
+    }
+
+    section {
+      padding: clamp(4.5rem, 10vw, 7rem) 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 3.5rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.9rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .card:hover {
+      border-color: rgba(168, 85, 247, 0.35);
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(168, 85, 247, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      counter-reset: step;
+    }
+
+    .step {
+      position: relative;
+      padding-top: 1rem;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .step h3 {
+      margin: 0 0 0.5rem 3rem;
+      font-size: 1.15rem;
+    }
+
+    .step p {
+      margin-left: 3rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .safety {
+      background: var(--bg-elevated);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .safety h2 {
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      margin-bottom: 1rem;
+    }
+
+    .safety p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .safety-list {
+      list-style: none;
+    }
+
+    .safety-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .safety-list li::before {
+      content: "✓";
+      color: #4ade80;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .download {
+      text-align: center;
+    }
+
+    .download h2 {
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      margin-bottom: 1rem;
+    }
+
+    .download p {
+      color: var(--text-muted);
+      max-width: 480px;
+      margin: 0 auto 2rem;
+    }
+
+    .download-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .version-info {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      padding: 3rem 0 2.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 7.5rem;
+        text-align: center;
+      }
+      .hero p { margin-inline: auto; }
+      .hero-cta { justify-content: center; }
+      .hero-meta { justify-content: center; }
+      .hero-visual { order: -1; }
+      .features-grid, .steps { grid-template-columns: 1fr; }
+      .safety { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-meta { flex-direction: column; gap: 0.5rem; }
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0c0c14"/><path d="M12 32c4-8 10-12 20-12s16 4 20 12-10 12-20 12-16-4-20-12z" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="url(#g)"/></svg>
+        PayPulse
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#safety">Safety</a></li>
+        <li><a href="#download" class="btn" style="padding: 0.55rem 1.25rem; font-size: 0.9rem;">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div>
+      <div class="hero-badge">
+        <span>✦</span> Fabric 1.21.4 · Client-only
+      </div>
+      <h1>Feel every payment.<br><span>Never miss a dollar.</span></h1>
+      <p>
+        PayPulse is a pure client-side Minecraft mod that listens for incoming payments, 
+        tracks your session profit and throws cinematic alerts when the big ones hit – 
+        completely passive and safe.
+      </p>
+      <div class="hero-cta">
+        <a href="#download" class="btn">Download for 1.21.4</a>
+        <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-outline" target="_blank" rel="noopener">View Source</a>
+      </div>
+      <div class="hero-meta">
+        <div><strong>Client-only</strong> · no server packets</div>
+        <div><strong>Java 21</strong> · Fabric</div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hud-preview">
+          <div class="hud-title">PAYPULSE</div>
+          <div class="hud-row">
+            <span class="label">Session</span>
+            <span class="value">$12.4M</span>
+          </div>
+          <div class="hud-row">
+            <span class="label">Letzte Zahlung</span>
+            <span class="value last">Steve $2.5M</span>
+          </div>
+        </div>
+        <div class="alert-card">
+          <div class="amount">+$2.5M</div>
+          <div class="from">von Steve</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-header fade-up">
+        <h2>Everything you need.<br>Nothing you don’t.</h2>
+        <p>Designed for economy servers and streamers who want clear feedback without risk.</p>
+      </div>
+      <div class="features-grid">
+        <div class="card fade-up">
+          <div class="card-icon">📊</div>
+          <h3>Live Session HUD</h3>
+          <p>Session profit, last payment and a clean purple card that stays out of your facecam.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon">⚡</div>
+          <h3>Cinematic Alerts</h3>
+          <p>Big payments trigger titles, particles, screen shake and sounds – scaled by amount.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon">🎯</div>
+          <h3>Smart Parser</h3>
+          <p>Recognizes common pay formats (1.5M, 2.5k, 1B …) from server messages only.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon">🔒</div>
+          <h3>100 % Passive</h3>
+          <p>Never sends commands, packets or moves the player. Pure observation.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon">🎮</div>
+          <h3>Keybinds & Config</h3>
+          <p>Toggle HUD, reset session, meme mode. Everything adjustable in config/aimod.json.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon">💜</div>
+          <h3>Streamer Ready</h3>
+          <p>Alerts and HUD designed to look good on stream without covering important areas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="container">
+      <div class="section-header fade-up">
+        <h2>Three steps. Zero risk.</h2>
+        <p>Install, join a server, get paid. That’s it.</p>
+      </div>
+      <div class="steps">
+        <div class="step fade-up">
+          <h3>Install Fabric + Mod</h3>
+          <p>Fabric Loader for 1.21.4, Fabric API and the PayPulse jar into your mods folder.</p>
+        </div>
+        <div class="step fade-up">
+          <h3>Join & get paid</h3>
+          <p>The mod silently watches server messages for payment patterns.</p>
+        </div>
+        <div class="step fade-up">
+          <h3>Enjoy the feedback</h3>
+          <p>HUD updates, alerts fire, session profit climbs – all client-side.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="container">
+      <div class="safety fade-up">
+        <div>
+          <h2>Built for trust</h2>
+          <p>
+            After too many shady “payment” mods, safety is non-negotiable. 
+            PayPulse was designed from day one to stay completely passive.
+          </p>
+          <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-outline" target="_blank" rel="noopener">Inspect the source</a>
+        </div>
+        <ul class="safety-list">
+          <li>No commands sent to the server</li>
+          <li>No packets, no clicks, no movement</li>
+          <li>Only listens to incoming chat/system messages</li>
+          <li>Open source – you can verify every line</li>
+          <li>Environment set to <code>client</code> only</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="container fade-up">
+      <h2>Ready when you are</h2>
+      <p>Latest build for Minecraft 1.21.4 · Fabric · Java 21</p>
+      <div class="download-buttons">
+        <a href="https://github.com/ss-rt-dev/paypulse/actions" class="btn" target="_blank" rel="noopener">
+          Download from GitHub Actions
+        </a>
+        <a href="https://github.com/ss-rt-dev/paypulse" class="btn btn-outline" target="_blank" rel="noopener">
+          Source Repository
+        </a>
+      </div>
+      <p class="version-info">Version 1.0.0 · Built with Fabric Loom</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <p>
+        PayPulse · Client-side Fabric mod for Minecraft 1.21.4<br>
+        Made with care · <a href="https://github.com/ss-rt-dev/paypulse" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
